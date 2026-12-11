@@ -4870,7 +4870,7 @@ function coopSnap(here){const pl=[{x:P.x,y:P.y},...here],L=[],D={};
  for(const m of MONS){if(m.nid==null){m.nid=COOP.next++;if(COOP.k>1){m.mhp=Math.round(m.mhp*COOP.k);m.hp=Math.round(m.hp*COOP.k);}}if(!COOP.descd[m.nid]){COOP.descd[m.nid]=1;D[m.nid]=[m.k,m.lvl|0,m.el?1:0,Math.round(m.x*10)/10,Math.round(m.y*10)/10];}
   if(m.dead){const c=COOP.dead[m.nid]=(COOP.dead[m.nid]|0)+1;if(c<=12)L.push([m.nid,0,0,0,1]);continue;}
   let near=false;for(const p of pl)if(Math.abs(p.x-m.x)+Math.abs(p.y-m.y)<26){near=true;break;}if(!near)continue;
-  L.push([m.nid,Math.round(m.x*10),Math.round(m.y*10),Math.max(1,Math.round(m.hp/m.mhp*1000)),(m.ag?2:0)|(m.at>0?4:0)|(m.fz>0||m.st>0?8:0)]);}
+  L.push([m.nid,Math.round(m.x*10),Math.round(m.y*10),Math.max(1,Math.round(m.hp/m.mhp*1000)),(m.ag?2:0)|(m.at>0?4:0)|(m.fz>0||m.st>0?8:0),m.boss||m.sup||m.el?Math.round(m.mhp):0]);}
  if(Object.keys(D).length)NET.D.update(croom('desc'),D).catch(()=>{});
  const TE=[];for(const t of TELE){if(t.tn||t.gh||t.rt||t.f)continue;t.tn=1;TE.push([Math.round(t.x*100)/100,Math.round(t.y*100)/100,Math.round(t.r*100)/100,Math.round(t.t*100)/100,Math.round((t.T||t.t)*100)/100,Math.round(t.dmg||0),t.lv|0]);}
  if(TE.length){const ref=NET.D.push(croom('te'),{l:TE,t:Date.now()});setTimeout(()=>NET.D.remove(ref).catch(()=>{}),6000);}
@@ -4883,7 +4883,7 @@ function coopStartMem(){COOP.mem=true;COOP.zk=NET.zk;MONS=[];PROJ=[];TELE=[];con
  COOP.off=[NET.D.onChildAdded(croom('desc'),s=>{const v=s.val();const nid=+s.key;if(!v||by[nid])return;try{const zab=ZONE.ab;ZONE.ab=1;let m;try{m=mkMon(v[0],v[1],v[3],v[4],!!v[2]);}finally{ZONE.ab=zab;}m.nid=nid;m.nx=m.x;m.ny=m.y;m.prox=1;by[nid]=m;MONS.push(m);}catch(e){}}),
   NET.D.onValue(croom('s'),s=>{const v=s.val();if(!v)return;v.m=v.m||[];COOP.n=v.n||2;COOP.lastSnap=netLT(COOP,v.t);const ak=(v.ak&&v.ak[NET.uid])||0,pnow=performance.now();try{coopModeApply(v.md);}catch(_){}for(const a of v.m){const m=by[a[0]];if(!m)continue;
     if(a[4]&1){if(!m.dead){if(Math.hypot(m.x-P.x,m.y-P.y)<16){m.hp=0;m.prox=0;try{killM(m);}catch(e){m.dead=true;}}else m.dead=true;}continue;}
-    m.nx=a[1]/10;m.ny=a[2]/10;netBuf(m.buf||(m.buf=[]),COOP.lastSnap,m.nx,m.ny);let pd=0;if(m.pend&&m.pend.length){m.pend=m.pend.filter(p=>p[0]>ak&&pnow-p[2]<2500);for(const p of m.pend)pd+=p[1];}m.hp=Math.max(1,a[3]/1000*m.mhp-pd);m.ag=!!(a[4]&2);if(a[4]&4)m.at=.2;if(a[4]&8)m.fz=Math.max(m.fz||0,.25);}}),
+    if(a[5])m.mhp=a[5];m.nx=a[1]/10;m.ny=a[2]/10;netBuf(m.buf||(m.buf=[]),COOP.lastSnap,m.nx,m.ny);let pd=0;if(m.pend&&m.pend.length){m.pend=m.pend.filter(p=>p[0]>ak&&pnow-p[2]<2500);for(const p of m.pend)pd+=p[1];}m.hp=Math.max(1,a[3]/1000*m.mhp-pd);m.ag=!!(a[4]&2);if(a[4]&4)m.at=.2;if(a[4]&8)m.fz=Math.max(m.fz||0,.25);}}),
   NET.D.onChildAdded(croom('te'),s=>{const v=s.val();if(!v||!v.l||Date.now()-(v.t||0)>4000)return;const lag=Math.min(.5,Math.max(0,(Date.now()-v.t)/1000));for(const q of v.l){const tt=q[3]-lag;if(tt<=.05)continue;TELE.push({x:q[0],y:q[1],r:q[2],t:tt,T:q[4],dmg:q[5],lv:q[6],rt:1});}}),
   NET.D.onChildAdded(croom('d/'+NET.uid),s=>{const v=s.val();NET.D.remove(s.ref).catch(()=>{});if(v&&mode==='game'&&!P.dead&&Date.now()-(v.t||0)<4000)hurtP(+v.d||0,v.l|0);})];
  toast('Совместный бой: монстры общие с лидером пати','#9be07a');}
