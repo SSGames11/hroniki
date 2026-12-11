@@ -248,6 +248,7 @@ h3 small{font:600 12px Rubik,sans-serif;color:var(--mut)}
  <button class="b" id="bBack" style="min-height:44px">Назад</button>
 </div>
 
+<script>/* тестовый режим ?np=1: отдельное хранилище в памяти, чтобы тесты не трогали сохранения игрока */if(/[?&]np=1/.test(location.search)){const m={};const ls={getItem:k=>Object.prototype.hasOwnProperty.call(m,k)?m[k]:null,setItem:(k,v)=>{m[k]=String(v);},removeItem:k=>{delete m[k];},clear:()=>{for(const k in m)delete m[k];},key:i=>Object.keys(m)[i]||null,get length(){return Object.keys(m).length;}};try{Object.defineProperty(window,'localStorage',{value:ls,configurable:true});}catch(e){}}</script>
 <script>
 {
 const cv=document.getElementById('c'),cx=cv.getContext('2d');
