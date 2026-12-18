@@ -330,7 +330,7 @@ const CLS={
  mage:{m:'Маг',f:'Волшебница',hp:[72,16],atk:[8,2.3],def:[1,.7],rng:5,int:.85,sk:'Метеор',skd:'огненный удар по площади',cd:6,dash:'Телепорт',cape:'#1d2f7a',arm:'#2f4fbf',desc:'Огненные шары взрываются и задевают соседних врагов.',w:'Посох ученика',ic:'🪄',wb:[['Посох','🪄'],['Жезл','🪄'],['Скипетр','🔮']]},
  necro:{m:'Некромант',f:'Некромантка',hp:[84,18],atk:[6,2],def:[2,.9],rng:4.8,int:.75,sk:'Скелеты',skd:'призывает двух скелетов-воинов',cd:9,dash:'Рывок',cape:'#2a1636',arm:'#241a30',desc:'Тёмная магия возвращает здоровье, а мёртвые сражаются за хозяина.',w:'Костяной жезл',ic:'🦴',ls:3,wb:[['Жезл','🦴'],['Костяной посох','💀'],['Гримуар','📕']]},
  paladin:{m:'Паладин',f:'Паладинка',hp:[118,24],atk:[6,1.8],def:[4,1.4],rng:0,int:.7,sk:'Свет',skd:'лечит и обжигает врагов рядом',cd:8,dash:'Рывок',cape:'#efe6cc',arm:'#e2cf8e',desc:'Щит, тяжёлая броня и святой свет, который лечит.',w:'Булава послушника',ic:'🔨',wb:[['Булава','🔨'],['Молот','🔨'],['Моргенштерн','🔨']]}};
-const CO=['warrior','archer','mage','necro','paladin'];
+const CO=['warrior','archer','mage','necro','paladin','bard'];
 const HAIR={warrior:'#b5651d',archer:'#e5c36a',mage:'#d9dbe8',necro:'#15101c',paladin:'#f0d68a'};
 
 /* ---------- данные ---------- */
@@ -1237,7 +1237,8 @@ function calc(){const C=CLS[P.cls],l=pLv(),s={atk:Math.round(C.atk[0]+3+l*C.atk[
  for(const k in P.eq){const it=P.eq[k];if(it){for(const t in it.st)s[t]=(s[t]||0)+it.st[t];if(it.sk)for(const g of it.sk)if(g){s[g.k]=(s[g.k]||0)+g.v;GR[g.k]=GR[g.k]||[0,0];GR[g.k][0]++;GR[g.k][1]+=g.v;}}}
  for(const k in GR){const [n,v]=GR[k];if(n>=3)s[k]+=v*(n>=5?.25:.1);}P.gres=GR;const q=id=>rk(id);if(P.cls==='warrior'){s.hp*=1+.06*q('temper');s.def*=1+.05*q('temper');s.ls+=1.5*q('blood');s.crit+=3*q('blood');}
  if(P.cls==='archer'){s.crit+=3*q('eagle');s.aspd+=4*q('agile');s.spd+=3*q('agile');}if(P.cls==='mage'){s.atk*=1+.06*q('wis');s.crit+=4*q('arcane');}if(P.cls==='necro')s.ls+=q('bond');
- if(P.cls==='paladin'){s.def*=1+.06*q('bless');s.hp*=1+.04*q('bless');}const sc={};for(const k in P.eq){const it=P.eq[k];if(it&&it.set)sc[it.set]=(sc[it.set]||0)+1;}P.setc=sc;s.cdr=0;s.dr=0;s.fx={};let ap=0,hq=0,dq=0;
+ if(P.cls==='paladin'){s.def*=1+.06*q('bless');s.hp*=1+.04*q('bless');}
+ if(P.cls==='bard'){s.aspd+=5*q('rhythm');s.spd+=3*q('rhythm');s.crit+=2*q('tempo');s.hp*=1+.04*q('harmony');s.def*=1+.04*q('harmony');s.atk*=1+.03*q('strings');}const sc={};for(const k in P.eq){const it=P.eq[k];if(it&&it.set)sc[it.set]=(sc[it.set]||0)+1;}P.setc=sc;s.cdr=0;s.dr=0;s.fx={};let ap=0,hq=0,dq=0;
  for(const id in sc){const st=setOf(id);if(!st)continue;for(const [th,bb] of setTh(st))if(sc[id]>=th)for(const k in bb){if(k==='fx')s.fx[bb.fx]=1;else if(k==='atkP')ap+=bb[k];else if(k==='hpP')hq+=bb[k];else if(k==='defP')dq+=bb[k];else s[k]=(s[k]||0)+bb[k];}}
  {const pp=pvOn()?{}:P.pp||{};ap+=(pp.atk|0)+petB('atk');hq+=(pp.hp|0)+petB('hp');dq+=pp.def|0;s.crit+=.2*(pp.crit|0);s.ls+=petB('ls');}
  {const wg=pvOn()?0:Math.min(WMAX,P.wing|0);ap+=wg*3;hq+=wg*3;dq+=wg*2;s.spd+=wg;const ws=wg&&wsnOf(P.wsn);if(ws)for(const k in ws.b){if(k==='atkP')ap+=ws.b[k];else if(k==='hpP')hq+=ws.b[k];else if(k==='defP')dq+=ws.b[k];else s[k]=(s[k]||0)+ws.b[k];}}{const tb=pvOn()?{}:talCalc();for(const k in tb){if(k==='atkP')ap+=tb[k];else if(k==='hpP')hq+=tb[k];else if(k==='defP')dq+=tb[k];else if(k!=='gold'&&k!=='xp')s[k]=(s[k]||0)+tb[k];}if(!pvOn())for(const f in P.talF)s.fx[f]=1;}if(HR){ap+=hu('atk')*12;hq+=hu('hp')*12;s.aspd+=hu('aspd')*10;s.spd+=hu('spd')*8;s.ls+=hu('ls')*1.5;}s.atk*=1+ap/100;s.hp*=1+hq/100;s.def*=1+dq/100;s.cdr=Math.min(40,s.cdr)/100;s.dr=Math.min(40,s.dr)/100;
@@ -1912,7 +1913,7 @@ function wxDraw(){const now=performance.now(),dt=Math.min(.05,(now-(WX.last||now
  if(WX.lf>0){cx.fillStyle=`rgba(225,232,255,${(WX.lf*WX.lf*.65).toFixed(3)})`;cx.fillRect(0,0,W,H);}}
 
 /* ---------- что нового ---------- */
-const CHLOG=[{v:'6.16',t:'Тьма, торговец и умные монстры',i:['В подземельях дальше ~6 клеток от героя темно.','Бесконечные земли: каждые 5 минут рядом появляется опорный пункт с торговцем. Он стоит 2 минуты.','Монстры обходят стены и деревья, а не упираются в них.','Питомец носит вещи по одной: подобрал, принёс, отдал, потом идёт за следующей.']},{v:'6.15',t:'Легендарки и Противостояние',i:['Легендарные вещи выпадают примерно в 2,5 раза реже, зато каждая даёт +1 или +2 к одному умению класса героя, которому выпала. Бонус работает, если умение уже изучено, и виден в окне умений. Первозданные вещи дают +2.','Противостояние: все в равных условиях. Внутри каждый герой считается 50-го уровня, таланты, крылья, питомцы, ездовые и эликсиры не действуют.','Сложность ботов: прежний «Тяжёлый» теперь называется «Средний». Новый «Тяжёлый»: боты проводят связки из трёх умений своего класса (рывок и удары по площади, отскок и залп, метеор и кольцо огня, лечение отряда), замечают вас дальше и дают награду больше.','Оборона: за каждые 10 волн теперь легендарная вещь с шансом 40%, иначе эпическая.']},{v:'6.14',t:'Баланс: свои питомцы, охота на боссов, опыт',i:['Питомцы и ездовые теперь у каждого героя свои. Всё, что было куплено раньше, осталось у основного (самого прокачанного) героя. Кристаллы и золото и так были у каждого героя свои.','Охота на боссов: с босса падают только кристаллы, вдвое меньше прежнего. Гарантированных легендарных вещей, золота и зелий больше нет, вещь комплекта и уникальная выпадают редко. Не больше 5 побед над боссами в день.','Уровни набираются в 2,5 раза дольше.','Сброс очков умений стоит 1000 кристаллов.','Зелья здоровья больше не продаются у торговца: только добыча.','Монстры замечают героя с большего расстояния.','Перезарядка умений на кнопках подсвечивается ярко-бирюзовым.']},{v:'6.13',t:'Быстрее в 3D и спокойнее в бесконечных землях',i:['Монстры в 3D рисуются заметно быстрее: одинаковые части всех мобов выводятся одним вызовом видеокарты (в бою с 50 мобами вызовов в 5 раз меньше). Модели не упрощались — всё выглядит как раньше, включая вспышку при ударе и светящиеся глаза.','Появление босса больше не даёт рывка: его модель готовится заранее, пока звучит предупреждение. Модели монстров зоны тоже готовятся в фоне сразу после входа.','Бесконечные земли: ивенты и гоблин-воришка приходят реже и не стартуют, если скоро босс. Если босс пришёл во время ивента или погони за гоблином, он ждёт (до минуты), пока всё закончится.','Вещи, которые никто не подобрал за 2 минуты, пропадают с карты. Последние 10 секунд они мигают.','Исправлена утечка памяти: модели упавших вещей не удалялись из видеопамяти.']},{v:'6.12.9',t:'Совместная игра: общий мир, эффекты, бесконечные земли',i:['Монстрами в поле, подземелье, логове и бесконечных землях управляет тот, кто пришёл туда первым. Кто вышел из логова раньше, тот не теряет своих монстров, а тиммейт видит тех же монстров',
+const CHLOG=[{v:'6.17',t:'Новый класс: Бард',i:['Бард бьёт врагов звуковыми волнами и нотами, усыпляет их колыбельной и вдохновляет себя гимнами.','22 умения с 1 по 90 уровень, превращение «Дух музыки».','Оружие: лютня, арфа (нота пробивает двух врагов), барабан (удар по всем вокруг) и флейта (быстрые ноты, замедление).','Внешность пока основана на маге, позже переработаем.']},{v:'6.16',t:'Тьма, торговец и умные монстры',i:['В подземельях дальше ~6 клеток от героя темно.','Бесконечные земли: каждые 5 минут рядом появляется опорный пункт с торговцем. Он стоит 2 минуты.','Монстры обходят стены и деревья, а не упираются в них.','Питомец носит вещи по одной: подобрал, принёс, отдал, потом идёт за следующей.']},{v:'6.15',t:'Легендарки и Противостояние',i:['Легендарные вещи выпадают примерно в 2,5 раза реже, зато каждая даёт +1 или +2 к одному умению класса героя, которому выпала. Бонус работает, если умение уже изучено, и виден в окне умений. Первозданные вещи дают +2.','Противостояние: все в равных условиях. Внутри каждый герой считается 50-го уровня, таланты, крылья, питомцы, ездовые и эликсиры не действуют.','Сложность ботов: прежний «Тяжёлый» теперь называется «Средний». Новый «Тяжёлый»: боты проводят связки из трёх умений своего класса (рывок и удары по площади, отскок и залп, метеор и кольцо огня, лечение отряда), замечают вас дальше и дают награду больше.','Оборона: за каждые 10 волн теперь легендарная вещь с шансом 40%, иначе эпическая.']},{v:'6.14',t:'Баланс: свои питомцы, охота на боссов, опыт',i:['Питомцы и ездовые теперь у каждого героя свои. Всё, что было куплено раньше, осталось у основного (самого прокачанного) героя. Кристаллы и золото и так были у каждого героя свои.','Охота на боссов: с босса падают только кристаллы, вдвое меньше прежнего. Гарантированных легендарных вещей, золота и зелий больше нет, вещь комплекта и уникальная выпадают редко. Не больше 5 побед над боссами в день.','Уровни набираются в 2,5 раза дольше.','Сброс очков умений стоит 1000 кристаллов.','Зелья здоровья больше не продаются у торговца: только добыча.','Монстры замечают героя с большего расстояния.','Перезарядка умений на кнопках подсвечивается ярко-бирюзовым.']},{v:'6.13',t:'Быстрее в 3D и спокойнее в бесконечных землях',i:['Монстры в 3D рисуются заметно быстрее: одинаковые части всех мобов выводятся одним вызовом видеокарты (в бою с 50 мобами вызовов в 5 раз меньше). Модели не упрощались — всё выглядит как раньше, включая вспышку при ударе и светящиеся глаза.','Появление босса больше не даёт рывка: его модель готовится заранее, пока звучит предупреждение. Модели монстров зоны тоже готовятся в фоне сразу после входа.','Бесконечные земли: ивенты и гоблин-воришка приходят реже и не стартуют, если скоро босс. Если босс пришёл во время ивента или погони за гоблином, он ждёт (до минуты), пока всё закончится.','Вещи, которые никто не подобрал за 2 минуты, пропадают с карты. Последние 10 секунд они мигают.','Исправлена утечка памяти: модели упавших вещей не удалялись из видеопамяти.']},{v:'6.12.9',t:'Совместная игра: общий мир, эффекты, бесконечные земли',i:['Монстрами в поле, подземелье, логове и бесконечных землях управляет тот, кто пришёл туда первым. Кто вышел из логова раньше, тот не теряет своих монстров, а тиммейт видит тех же монстров',
  'Если управляющий монстрами свернул игру, мир пати не замирает: удары тиммейта продолжают засчитываться',
  'Коса Жнеца, «Аватар войны» и «Архонт» тиммейта рисуются вокруг тиммейта, а не вокруг вас',
  'Круги и рывок супербосса бьют того, с кем он дерётся, а не ведущего игрока',
@@ -2608,7 +2609,7 @@ function ghPatch(){for(const A of [PP,AOE,TELE,PIL,BOLTS,XFX])if(A.push!==GHP)A.
 function atkMul(){let k=1;const c=P.cls;if(SKF&&S.skd)k*=1+S.skd/100;
  if(c==='warrior'&&rk('berserk'))k*=1+.012*rk('berserk')*Math.floor((1-P.hp/S.hp)*10);
  if(c==='archer'&&rk('focus')&&(P.still||0)>1)k*=1+.06*rk('focus');
- if(c==='necro'&&rk('souls')&&P.souls>0)k*=1+.02*rk('souls')*P.souls;
+ if(c==='necro'&&rk('souls')&&P.souls>0)k*=1+.02*rk('souls')*P.souls;if(c==='bard'&&rk('reson'))k*=1+.05*rk('reson');
  if(P.bnr>0)k*=1+P.bnrA;if(P.form>0)k*=1+P.formA;return k;}
 function sk2Update(dt){const c=P.cls;P.undT=(P.undT||0)-dt;P.gdT=(P.gdT||0)-dt;P.bnr=Math.max(0,(P.bnr||0)-dt);
  P.still=P.mv<.1?(P.still||0)+dt:0;
@@ -2649,7 +2650,7 @@ const EF2={
 Object.assign(EF,EF2);
 
 function useSkill(i){if(P.dead||paused)return;P.tUse=1;if(AIMT){const dx=AIMT.x-P.x,dy=AIMT.y-P.y,l=Math.hypot(dx,dy)||1;P.fx=dx/l;P.fy=dy/l;}const id=P.slots[i];if(!id||!rk(id))return;if((P.cds[id]||0)>0)return;const s=skDef(id);if(!s)return;
- sktUpd();const skA=[FX,AOE,NOVA2,TELE,BOLTS,PIL,XFX,PP],skN=skA.map(a=>a.length);if(id==='raise'||id==='army'){for(const a of ALLY)if(a.src===id&&a.t>0){a.t=0;burst(a.x,a.y,'#7dff5a',8);}}SKF=true;SKC=id;let res;try{res=EF[id](rk(id));if(res!==false)try{setSkHook(id,rk(id));}catch(e){console.warn('set',e);}}finally{SKF=false;SKC=null;skA.forEach((a,q)=>{for(let k=skN[q];k<a.length;k++)skMark(a[k]);});}if(res===false)return;P.cds[id]=res==='reset'?0:s.cd*cdMul();if(S.fx&&S.fx.s_m6&&res!=='reset'&&Math.random()<.25){P.cds[id]=0;ftxt(P.x,P.y-1.4,'Без перезарядки!','#9be7ff',.9);}if(P.cls==='mage'&&rk('echo')&&res!=='reset'&&Math.random()<.06*rk('echo')){P.cds[id]=0;toast('Эхо!','#c084fc');}if(P.cls==='necro'&&rk('ltap'))heal(S.hp*.02*rk('ltap'));P.swing=.3;P.skN=(P.skN|0)+1;P.skId=id;P.skT=performance.now();P.kq=(P.kq||[]).concat([[P.skN,id,rk(id)|0,Math.round((P.fx||0)*100)/100,Math.round((P.fy||0)*100)/100]]).slice(-6);try{if(NET&&NET.zk)netPresSync(true);}catch(_){}sfx(SKSFX[id]||'magic');if(id==='light'||id==='wrath')sfx('heal');}
+ sktUpd();const skA=[FX,AOE,NOVA2,TELE,BOLTS,PIL,XFX,PP],skN=skA.map(a=>a.length);if(id==='raise'||id==='army'){for(const a of ALLY)if(a.src===id&&a.t>0){a.t=0;burst(a.x,a.y,'#7dff5a',8);}}SKF=true;SKC=id;let res;try{res=EF[id](rk(id));if(res!==false)try{setSkHook(id,rk(id));}catch(e){console.warn('set',e);}}finally{SKF=false;SKC=null;skA.forEach((a,q)=>{for(let k=skN[q];k<a.length;k++)skMark(a[k]);});}if(res===false)return;P.cds[id]=res==='reset'?0:s.cd*cdMul();if(S.fx&&S.fx.s_m6&&res!=='reset'&&Math.random()<.25){P.cds[id]=0;ftxt(P.x,P.y-1.4,'Без перезарядки!','#9be7ff',.9);}if(P.cls==='mage'&&rk('echo')&&res!=='reset'&&Math.random()<.06*rk('echo')){P.cds[id]=0;toast('Эхо!','#c084fc');}if(P.cls==='necro'&&rk('ltap'))heal(S.hp*.02*rk('ltap'));if(P.cls==='bard'){if(rk('inspire'))heal(S.hp*.02*rk('inspire'));if(rk('encore')&&res!=='reset'&&Math.random()<.05*rk('encore')){P.cds[id]=0;toast('На бис!','#ff7ab0');}}P.swing=.3;P.skN=(P.skN|0)+1;P.skId=id;P.skT=performance.now();P.kq=(P.kq||[]).concat([[P.skN,id,rk(id)|0,Math.round((P.fx||0)*100)/100,Math.round((P.fy||0)*100)/100]]).slice(-6);try{if(NET&&NET.zk)netPresSync(true);}catch(_){}sfx(SKSFX[id]||'magic');if(id==='light'||id==='wrath')sfx('heal');}
 function learn(id){const s=skDef(id);if(!s||P.lvl<s.lv||(P.sk[id]||0)>=s.max||pts()<=0)return;P.sk[id]=(P.sk[id]||0)+1;
  if((s.t==='a'||s.t==='u')&&P.sk[id]===1&&!P.slots.includes(id)){const e=P.slots.indexOf(null);if(e>=0)P.slots[e]=id;}
  const ratio=P.hp/S.hp;calc();P.hp=Math.round(S.hp*ratio);setLabels();save();}
@@ -4307,7 +4308,7 @@ return r;}
 const CB3HS={none:'def',spiky:'short',mohawk:'short',braids:'twin',short:'short',long:'long',pony:'pony',bun:'bun',twin:'twin',braid:'braid',def:'def'};
 const CB3DEF={mage:{f:'pony',m:'short'},archer:{f:'braid',m:'short'},necro:{f:'twin',m:'short'},paladin:{f:'pony',m:'short'},warrior:{f:'pony',m:'short'}};
 function cb3Cfg(cls,sex,skinId,look){const sk=skinOf(skinId||'base'),lk=look||{},male=sex!=='f';
- const base={mage:{cls:'',C:{robe:'#3a4fb0',robe2:'#2a3680',trim:'#e8c060',skin:'#f2c9a6',hood:'#34449c',in:'#1a1430',boot:'#4a3020'},hair:'#8a4a2a'},
+ const base={mage:{cls:'',C:{robe:'#3a4fb0',robe2:'#2a3680',trim:'#e8c060',skin:'#f2c9a6',hood:'#34449c',in:'#1a1430',boot:'#4a3020'},hair:'#8a4a2a'},bard:{cls:'',C:{robe:'#8a2342',robe2:'#2f6b44',trim:'#f0c850',skin:'#f2c9a6',hood:'#2f6b44',in:'#2a0c18',boot:'#5a3420'},hair:'#c06a2a'},
   necro:{cls:'',necro:1,skel:1,C:{robe:'#3a2c4e',robe2:'#2a2038',trim:'#6ee05a',skin:'#ece4cc',hood:'#30243f',in:'#050406',boot:'#2a2030',tie:'#6ee05a'},hair:'#000'},
   archer:{cls:'archer',C:{robe:'#b8282e',robe2:'#5a3020',trim:'#e8c060',skin:'#f2c9a6',hood:'#a01e26',in:'#2a0a0c',boot:'#5a3418'},hair:'#e8a050'},
   paladin:{cls:'pal',C:{robe:'#c9d2dc',robe2:'#8a96a4',trim:'#e8c060',skin:'#f2c9a6',hood:'#c9d2dc',in:'#1a1a22',boot:'#8a96a4'},hair:'#f0d070'},
@@ -6412,8 +6413,66 @@ const FBC={apiKey:'AIzaSyB2w_smPlLK4LHMy7kJik6FrK81GOT8K_0',authDomain:'hroniki-
 const FBU='https://www.gstatic.com/firebasejs/10.12.2/';
 var NET={st:'off',uid:null,google:false,email:'',name:'',A:null,U:null,D:null,auth:null,db:null,zk:null,zRef:null,zOff:null,oth:{},chat:{g:[],p:[]},tab:'pl',ctab:'g',pid:null,party:null,lead:null,pz:null,online:{},unread:0,lastPres:'',presT:0,seed:null,offs:[],inv:null,ping:0};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ================= 6.17: класс Бард. Что не задано здесь (таланты, комплекты, превращение, модель), берётся у мага ================= */
+function bardInit(){const M='mage';for(const D of [HAIR,SETS,SETS6,PSETS,HDC,LEGC,GLC,HLK,PVBC,FORMI,TAL,TEX,TNEW,CL3,KKC,CB3DEF,FORM,FORM3,GHC,MSETS])if(D&&D[M]!==undefined&&D.bard===undefined)D.bard=D[M];
+ CLS.bard={m:'Бард',f:'Сказительница',hp:[92,19],atk:[7,2.1],def:[1.5,.8],rng:4.6,int:.8,sk:'Звуковая волна',skd:'волна звука бьёт врагов перед вами',cd:5,dash:'Рывок',cape:'#8a2342',arm:'#2f6b44',desc:'Музыка бьёт врагов звуковыми волнами, усыпляет их и вдохновляет героя.',w:'Лютня',ic:'🪕',wb:[['Лютня','🪕'],['Арфа','🎻'],['Барабан','🥁']]};
+ CLSN.bard='Бард';HAIR.bard='#c06a2a';FORMI.bard='🎶';PVBC.bard=PVBC.mage;
+ WT.bard=[{id:'lute',n:'Лютня',ic:'🪕',b:['Лютня','Мандолина'],spd:1,d:'Нота летит в одну цель (100% урона).'},
+  {id:'harp',n:'Арфа',ic:'🎻',b:['Арфа','Лира'],spd:1.15,d:'Медленнее: нота пробивает двух врагов (90% урона).'},
+  {id:'drum',n:'Барабан',ic:'🥁',b:['Барабан','Боевой барабан'],spd:1.05,mel:1,reach:1.6,d:'Ближний бой: удар звука по всем вокруг (80% урона).'},
+  {id:'flute',n:'Флейта',ic:'🎶',b:['Флейта','Свирель'],spd:.8,d:'Быстрые ноты (75% урона), каждая пятая замедляет.'}];
+ const note=(a,m,o)=>shootP(a,m,o&&o.l,o&&o.p,'missile',o&&o.t);
+ Object.assign(WA,{lute:(t,a)=>note(a,1,{t}),harp:(t,a)=>note(a,.9,{p:2}),flute:(t,a)=>{note(a,.75,{t});P.flN=(P.flN|0)+1;if(P.flN%5===0)t.sl=Math.max(t.sl||0,2);},
+  drum:()=>{aoe(P.x,P.y,1.9,.8);NOVA2.push({x:P.x,y:P.y,life:.3,c:'255,120,170',r:1.9});}});
+ const fan=(n,m,sp,pr)=>{const a0=Math.atan2(P.fy,P.fx);for(let i=0;i<n;i++)note(a0+(i-(n-1)/2)*sp,m,{p:pr});},ring=(n,m)=>{for(let i=0;i<n;i++)note(i/n*6.283,m,{p:1,l:.9});},
+  rep=(n,dt,f)=>{for(let i=0;i<n;i++)setTimeout(()=>{if(!P.dead&&mode==='game')f(i);},i*dt*1000);},front=d=>{const l=Math.hypot(P.fx,P.fy)||1;return losClip(P.x+P.fx/l*d,P.y+P.fy/l*d);},pink='#ff7ab0';
+ SK.bard=[
+  {id:'wave',n:'Звуковая волна',b:'Волна',t:'a',lv:1,max:5,cd:5,d:r=>`Волна звука перед вами: ${sv(170,25,r)}% урона всем врагам и короткое оглушение.`},
+  {id:'anthem',n:'Боевой гимн',b:'Гимн',t:'a',lv:1,max:5,cd:18,d:r=>`На 8 сек.: +${sv(25,6,r)}% к атаке и +30% к скорости атаки.`},
+  {id:'rhythm',n:'Ритм',t:'p',lv:5,max:5,d:r=>`+${5*r}% к скорости атаки и +${3*r}% к скорости бега.`},
+  {id:'lull',n:'Колыбельная',b:'Сон',t:'a',lv:10,max:5,cd:12,d:r=>`Враги вокруг засыпают на ${f1(sv(2,.4,r))} сек. и получают ${sv(60,10,r)}% урона.`},
+  {id:'inspire',n:'Вдохновение',t:'p',lv:15,max:5,d:r=>`Каждое умение лечит вас на ${2*r}% здоровья.`},
+  {id:'discord',n:'Диссонанс',b:'Диссон.',t:'a',lv:20,max:5,cd:14,d:r=>`Враги вокруг на 6 сек. получают на ${sv(20,5,r)}% больше урона и замедлены.`},
+  {id:'crescendo',n:'Крещендо',b:'Крещендо',t:'u',lv:25,max:3,cd:32,d:r=>`5 нарастающих волн вокруг вас, каждая ${sv(160,40,r)}% урона. Последняя оглушает.`}];
+ NSK.bard=[
+  {id:'echoN',n:'Эхо нот',b:'Эхо',t:'a',lv:3,max:5,cd:6,d:r=>`Веер из 5 нот: каждая ${sv(110,20,r)}% урона.`},
+  {id:'tempo',n:'Темп',t:'p',lv:8,max:5,d:r=>`+${2*r}% к шансу крита.`},
+  {id:'ballad',n:'Баллада исцеления',b:'Баллада',t:'a',lv:12,max:5,cd:10,d:r=>`Лечит вас на ${sv(18,4,r)}% здоровья и ваших призванных на 30%.`},
+  {id:'chorus',n:'Хор',b:'Хор',t:'a',lv:18,max:5,cd:22,d:r=>`3 раза подряд 10 нот разлетаются во все стороны: каждая ${sv(90,15,r)}% урона.`},
+  {id:'encore',n:'На бис',t:'p',lv:22,max:5,d:r=>`Шанс ${5*r}% что умение не уйдёт на перезарядку.`},
+  {id:'reson',n:'Резонанс',t:'p',lv:26,max:5,d:r=>`+${5*r}% к урону умений.`},
+  {id:'drumroll',n:'Барабанная дробь',b:'Дробь',t:'a',lv:30,max:5,cd:18,d:r=>`3 сек. звук бьёт всех вокруг: ${sv(45,8,r)}% урона каждые 0,25 сек.`},
+  {id:'dance',n:'Плясовая',b:'Пляс',t:'a',lv:35,max:5,cd:14,d:r=>`Рывок вперёд в танце: враги на пути получают ${sv(150,25,r)}% урона.`},
+  {id:'harmony',n:'Гармония',t:'p',lv:40,max:5,d:r=>`+${4*r}% здоровья и защиты.`},
+  {id:'strings',n:'Звонкие струны',t:'p',lv:45,max:5,d:r=>`+${3*r}% к атаке.`}];
+ XSK.bard=[
+  {id:'sbomb',n:'Звуковой взрыв',b:'Взрыв',t:'a',lv:50,max:5,cd:7,d:r=>`Взрыв звука в точке: ${sv(240,40,r)}% урона по площади.`},
+  {id:'sstorm',n:'Буря струн',b:'Буря',t:'a',lv:60,max:5,cd:9,d:r=>`16 нот разлетаются во все стороны и пробивают врагов: ${sv(140,25,r)}% урона.`},
+  {id:'warsong',n:'Песнь войны',b:'Песнь',t:'a',lv:70,max:5,cd:20,d:r=>`На 10 сек.: +${sv(35,7,r)}% к атаке и +30% к скорости атаки.`},
+  {id:'chord',n:'Громовой аккорд',b:'Аккорд',t:'a',lv:80,max:5,cd:14,d:r=>`Удар по всем вокруг: ${sv(220,40,r)}% урона и оглушение на 1,2 сек.`},
+  {id:'symph',n:'Симфония разрушения',b:'Симфония',t:'u',lv:90,max:3,cd:45,d:r=>`${sv(10,4,r)} громовых нот падают на врагов вокруг, каждая ${sv(220,60,r)}% урона.`}];
+ const buff=(t,k)=>{P.rage=t;P.rageA=k;toast('Музыка вдохновляет!',pink);burst(P.x,P.y,pink,24);};
+ Object.assign(EF,{
+  wave:r=>{const [x,y]=front(1.8);aoe(x,y,2.2,sv(1.7,.25,r),{st:.4});NOVA2.push({x,y,life:.35,c:'255,122,176',r:2.2});},
+  anthem:r=>buff(8,sv(.25,.06,r)),
+  lull:r=>{aoe(P.x,P.y,4,sv(.6,.1,r),{st:sv(2,.4,r)});NOVA2.push({x:P.x,y:P.y,life:.5,c:'190,160,255',r:4});ftxt(P.x,P.y-1.2,'Zzz','#c8b4ff');},
+  discord:r=>{aoe(P.x,P.y,4.5,.5,{vul:sv(.2,.05,r),vt:6,sl:6});burst(P.x,P.y,'#b07dff',24);},
+  crescendo:r=>rep(5,.4,i=>{const rd=2+i*.6;aoe(P.x,P.y,rd,sv(1.6,.4,r),i===4?{st:1.5}:{});NOVA2.push({x:P.x,y:P.y,life:.35,c:'255,122,176',r:rd});}),
+  echoN:r=>fan(5,sv(1.1,.2,r),.22),
+  ballad:r=>{heal(S.hp*sv(.18,.04,r));for(const a of ALLY)a.hp=Math.min(a.mhp,a.hp+a.mhp*.3);burst(P.x,P.y,'#7dff8a',22);},
+  chorus:r=>rep(3,.35,()=>ring(10,sv(.9,.15,r))),
+  drumroll:r=>rep(12,.25,()=>{aoe(P.x,P.y,2.4,sv(.45,.08,r));NOVA2.push({x:P.x,y:P.y,life:.2,c:'255,170,120',r:2.4});}),
+  dance:r=>{const [x,y]=front(5),dx=x-P.x,dy=y-P.y,hs=new Set();P.ift=.4;for(let k=0;k<10;k++){move(P,dx/10,dy/10);burst(P.x,P.y,pink,3);for(const m of MONS)if(!m.dead&&!hs.has(m)&&Math.hypot(m.x-P.x,m.y-P.y)<m.r+.9){hs.add(m);hitM(m,A(),sv(1.5,.25,r));}}},
+  sbomb:r=>{const [x,y]=tgtPos(8);TELE.push({f:1,x,y,r:2.4,t:.5,T:.5,dmg:A()*sv(2.4,.4,r),vis:'meteor'});},
+  sstorm:r=>ring(16,sv(1.4,.25,r)),
+  warsong:r=>buff(10,sv(.35,.07,r)),
+  chord:r=>{aoe(P.x,P.y,3.6,sv(2.2,.4,r),{st:1.2});NOVA2.push({x:P.x,y:P.y,life:.45,c:'255,230,140',r:3.6});flash=.2;},
+  _:0});delete EF._;
+ FORM.bard=Object.assign({},FORM.mage,{n:'Дух музыки',c:pink,d:'Вы становитесь духом музыки: каждый выстрел — огненный залп нот, +25% скорости бега, −15% получаемого урона.'});
+ SK.bard.push(...NSK.bard,{id:'form',n:'Превращение: '+FORM.bard.n,t:'x',lv:10,max:5,d:r=>`${FORM.bard.d} Атака +${40+10*r}%, длится ${f1(8+1.5*r)} сек. Шкала заряжается в бою.`},...XSK.bard);SK.bard.sort((a,b)=>a.lv-b.lv);
+ Object.assign(EF,{symph:r=>{const ts=MONS.filter(m=>!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<9);const n=sv(10,4,r);rep(n,.15,i=>{const m=ts.length?ts[i%ts.length]:null,x=m?m.x:P.x+rr(-4,4),y=m?m.y:P.y+rr(-4,4);TELE.push({f:1,x,y,r:1.6,t:.45,T:.45,dmg:A()*sv(2.2,.6,r),vis:'meteor'});});}});}
 function netName(){let n='';try{n=localStorage.getItem('dc_nick')||'';}catch(_){}if(!n){n='Герой'+(100+Math.floor(Math.random()*900));try{localStorage.setItem('dc_nick',n);}catch(_){}}return n.slice(0,16);}
-if(!/np=1/.test(location.search))NET.name=netName();else window.__T=()=>({P,MONS,MAP,ZONE,FS,enterLair,exitLair,curAct,paused,mode,E,COOP,R3,DROPS,S,rk,PVS,pLv});
+if(!/np=1/.test(location.search))NET.name=netName();else window.__T=()=>({P,MONS,MAP,ZONE,FS,enterLair,exitLair,curAct,paused,mode,E,COOP,R3,DROPS,S,rk,PVS,pLv,SK,WT,CLS});
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const nref=p=>NET.D.ref(NET.db,p);
 async function netInit(){if(NET.st!=='off'&&NET.st!=='err')return;NET.st='init';
@@ -6717,7 +6776,7 @@ const HAIRS=[['def','Как у класса'],['pony','Высокий хвост
 const BEARDS=[['none','Нет'],['stub','Щетина'],['short','Короткая'],['long','Длинная'],['goat','Эспаньолка']];
 const HCOL=['#2a1a12','#5a3a1e','#a0602a','#e8c070','#f2eee4','#8a8a90','#1a1a1a','#b02a2a','#3a6ad8','#8a3ad8','#2ab87a','#ff7ac8'];
 const SKTN=[['base','Обычная'],['#ffe0c8','Светлая'],['#e8b088','Загар'],['#b47850','Смуглая'],['#7a4a2e','Тёмная']];
-const LOOKOK={warrior:{hair:1,beard:0,skin:1},paladin:{hair:1,beard:0,skin:1},mage:{hair:1,beard:0,skin:1},archer:{hair:1,beard:0,skin:1},necro:{hair:0,beard:0,skin:0}};
+const LOOKOK={warrior:{hair:1,beard:0,skin:1},paladin:{hair:1,beard:0,skin:1},mage:{hair:1,beard:0,skin:1},archer:{hair:1,beard:0,skin:1},necro:{hair:0,beard:0,skin:0},bard:{hair:1,beard:1,skin:1}};
 const lookDef=(cls,sex)=>({hair:'def',hc:({mage:'#8a4a2a',archer:'#e8a050',paladin:'#f0d070',warrior:'#6a3a1a',necro:'#4a3a6e'})[cls]||'#8a4a2a',beard:'none',skin:'base',hg:1});
 // причёска в координатах кости головы KayKit: центр головы ~ (0,.52,.02), радиус ~.55, лицо смотрит в +z
 function hair3(look,sex,cls){const T=R3.T,G=new T.Group(),ok=LOOKOK[cls]||{};const M=new T.MeshStandardMaterial({color:look.hc||'#5a3a1e',roughness:.85,flatShading:true});const mg=cls==='mage',C=mg?[0,.5,-.06]:[0,.52,.02],R=mg?.62:.56;
@@ -6766,5 +6825,7 @@ setTimeout(netInit,1200);
 requestAnimationFrame(frame);
 }
 
+
+try{bardInit();}catch(e){console.error('bard',e);}
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
