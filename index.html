@@ -2726,14 +2726,19 @@ const SUBD={
 const SUBC={},SUBSK={};
 for(const c in SUBD)SUBC[c]=SUBD[c].map(([id,n,ic,col,d,sk])=>({id,n,ic,c:col,d,sk:sk.map((q,i)=>{const sid='x_'+id+(i+1);if(q[0]==='a'){const [,k,ic2,n2,o]=q;SKI[sid]=ic2;return {id:sid,n:n2,b:n2.split(' ')[0],t:'a',lv:1,max:5,cd:o.cd,sub:id,k,o,col,d:r=>subTxt(k,o,r)};}const [,ic2,n2,ps]=q;SKI[sid]=ic2;return {id:sid,n:n2,t:'p',lv:1,max:5,sub:id,ps,d:r=>Object.keys(ps).map(k=>'+'+(Math.round(ps[k]*Math.max(1,r)*10)/10)+(PSN[k]||k)).join(', ')+(r?'':' за ранг')};})}));
 const PSN={atkP:'% атаки',hpP:'% здоровья',defP:'% защиты',crit:'% крита',aspd:'% скор. атаки',ls:'% вампиризма',spd:'% скор. бега',cdr:'% перезарядки',dr:'% сниж. урона'};
-function subTxt(k,o,r){const m=v=>Math.round(sv(v,v*.15,r||1)*100)+'%';return k==='nova'?'Удар вокруг вас: '+m(o.m)+' урона'+(o.st?', оглушение':'')+(o.fz?', заморозка':''):k==='cone'?'Мощный удар перед вами: '+m(o.m)+' урона':k==='rain'?o.n+' ударов по ближайшим врагам, каждый '+m(o.m):k==='zone'?'Зона на '+o.t+' сек.: '+m(o.m)+' урона 4 раза в секунду':k==='heal'?'Лечит '+Math.round(o.h*100)+'% здоровья и бьёт вокруг на '+m(o.m):'+'+Math.round(sv(o.v,o.v*.15,r||1)*100)+'% к атаке на '+o.t+' сек.'+(o.dr?', урон по вам −30%':'');}
+function subTxt(k,o,r){const m=v=>Math.round(sv(v,v*.15,r||1)*100)+'%';return k==='nova'?'Удар вокруг вас: '+m(o.m)+' урона'+(o.st?', оглушение':'')+(o.fz?', заморозка':''):k==='cone'?'Мощный удар перед вами: '+m(o.m)+' урона':k==='rain'?o.n+' ударов по ближайшим врагам, каждый '+m(o.m*.62):k==='zone'?'Зона на '+o.t+' сек.: '+m(o.m*.5)+' урона 4 раза в секунду':k==='heal'?'Лечит '+Math.round(o.h*(1+.12*((r||1)-1))*100)+'% здоровья и бьёт вокруг на '+m(o.m):'+'+Math.round(sv(o.v,o.v*.15,r||1)*100)+'% к атаке на '+o.t+' сек.'+(o.dr?', урон по вам −30%':'');}
 function subEF(){for(const c in SUBC)for(const sc of SUBC[c])for(const s of sc.sk)if(s.t==='a')EF[s.id]=r=>subUse(s,r);}
-function subUse(s,r){const o=s.o,m=sv(o.m||1,(o.m||1)*.15,r),cc=s.col,rgb=hexRgb(cc);
- if(s.k==='nova'||s.k==='heal'){if(s.k==='heal')heal(S.hp*o.h);aoe(P.x,P.y,o.r,m,{st:o.st,fz:o.fz});NOVA2.push({x:P.x,y:P.y,life:.4,c:rgb,r:o.r});burst(P.x,P.y,cc,26);}
- else if(s.k==='cone'){const l=Math.hypot(P.fx,P.fy)||1,[x,y]=losClip(P.x+P.fx/l*1.6,P.y+P.fy/l*1.6);aoe(x,y,o.r,m);NOVA2.push({x,y,life:.3,c:rgb,r:o.r});burst(x,y,cc,20);P.swing=.3;}
- else if(s.k==='rain'){const ts=MONS.filter(q=>!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<7).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));for(let i=0;i<o.n&&ts.length;i++){const q=ts[i%ts.length];setTimeout(()=>{if(q.dead||mode!=='game')return;aoe(q.x,q.y,.9,m);NOVA2.push({x:q.x,y:q.y,life:.25,c:rgb,r:.9});},i*90);}}
- else if(s.k==='zone'){const [x,y]=tgtPos(7);AOE.push({x,y,r:o.r,t:o.t,tick:0,per:.25,dmg:A()*m,vis:'fire'});}
- else if(s.k==='buff'){P.sbf=o.t;P.sbfA=sv(o.v,o.v*.15,r);P.sbfD=o.dr?.3:0;burst(P.x,P.y,cc,30);toast(s.n+'!',cc);}}
+function subUse(s,r){const o=s.o,m=sv(o.m||1,(o.m||1)*.15,r),cc=s.col,rgb=hexRgb(cc),fan=(x,y,n,v,c2,up)=>{for(let k=0;k<n;k++){const a=Math.random()*6.28,w=rr(v*.5,v);FX.push({x,y,vx:Math.cos(a)*w,vy:Math.sin(a)*w*.6-(up||0),c:c2||cc,life:rr(.35,.7),s:rr(.06,.13)});}};
+ /* 6.44: баланс подклассов — лечение растёт с рангом, зоны и град не обгоняют основные умения; у каждого вида свой эффект */
+ if(s.k==='nova'||s.k==='heal'){if(s.k==='heal'){const h=S.hp*o.h*(1+.12*(r-1));heal(h);ftxt(P.x,P.y-.9,'+'+Math.round(h),'#5dff8a');PIL.push({x:P.x,y:P.y,life:.6});for(let k=0;k<22;k++)FX.push({x:P.x+rr(-.6,.6),y:P.y+rr(-.2,.3),vx:rr(-.15,.15),vy:rr(-1.8,-.7),c:k%2?'#9dffb0':cc,life:rr(.6,1),s:rr(.06,.12)});}
+  aoe(P.x,P.y,o.r,m,{st:o.st,fz:o.fz});NOVA2.push({x:P.x,y:P.y,life:.45,c:rgb,r:o.r});NOVA2.push({x:P.x,y:P.y,life:.3,c:'255,255,255',r:o.r*.55});fan(P.x,P.y,28,o.r*2.2,cc);
+  if(o.st)for(let k=0;k<10;k++){const a=k/10*6.28;FX.push({x:P.x+Math.cos(a)*o.r*.8,y:P.y+Math.sin(a)*o.r*.5,vx:0,vy:-.4,c:'#fff3a0',life:.7,s:.1});}
+  if(o.fz)fan(P.x,P.y,16,o.r*1.6,'#cfefff');if(s.k==='nova')shake(.22);}
+ else if(s.k==='cone'){const l=Math.hypot(P.fx,P.fy)||1,ux=P.fx/l,uy=P.fy/l,[x,y]=losClip(P.x+ux*1.6,P.y+uy*1.6);aoe(x,y,o.r,m);NOVA2.push({x,y,life:.3,c:rgb,r:o.r});P.swing=.3;shake(.15);
+  const ba=Math.atan2(uy,ux);for(let k=0;k<26;k++){const a=ba+rr(-.75,.75),d=rr(.4,o.r+.6);FX.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d*.8,vx:Math.cos(a)*3,vy:Math.sin(a)*2.2,c:k%3?cc:'#ffffff',life:rr(.2,.4),s:rr(.07,.13)});}}
+ else if(s.k==='rain'){const ts=MONS.filter(q=>!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<7).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));const mm=m*.62;for(let i=0;i<o.n&&ts.length;i++){const q=ts[i%ts.length];setTimeout(()=>{if(q.dead||mode!=='game')return;aoe(q.x,q.y,.9,mm);NOVA2.push({x:q.x,y:q.y,life:.25,c:rgb,r:.9});BOLTS.push({x1:q.x+rr(-.6,.6),y1:q.y-3,x2:q.x,y2:q.y,life:.2,c:cc});fan(q.x,q.y,7,2.2,cc);},i*90);}}
+ else if(s.k==='zone'){const [x,y]=tgtPos(7),vz={plague:'poison',ranger:'poison',siren:'ring'}[s.sub]||'fire';AOE.push({x,y,r:o.r,t:o.t,tick:0,per:.25,dmg:A()*m*.5,vis:vz});NOVA2.push({x,y,life:.35,c:rgb,r:o.r});fan(x,y,20,3,cc,.6);}
+ else if(s.k==='buff'){P.sbf=o.t;P.sbfA=sv(o.v,o.v*.15,r);P.sbfD=o.dr?.3:0;NOVA2.push({x:P.x,y:P.y,life:.5,c:rgb,r:1.6});for(let k=0;k<30;k++){const a=k/30*6.28;FX.push({x:P.x+Math.cos(a)*.9,y:P.y+Math.sin(a)*.6-.3,vx:-Math.sin(a)*1.4,vy:Math.cos(a)*.9-.9,c:k%2?cc:'#ffffff',life:.8,s:.1});}flash=Math.max(flash,.15);toast(s.n+'!',cc);}}
 function hexRgb(h){const n=parseInt(h.slice(1),16);return ((n>>16)&255)+','+((n>>8)&255)+','+(n&255);}
 const subOf=()=>P.sub&&SUBC[P.cls]?SUBC[P.cls].find(q=>q.id===P.sub):null;
 const SKBASE={};function subApply(){const c=P.cls;if(!SK[c])return;if(!SKBASE[c])SKBASE[c]=SK[c];const sc=pvOn()?null:subOf(),want=sc?sc.id:'';if(SK[c].__s===want)return;SK[c]=sc?SKBASE[c].concat(sc.sk):SKBASE[c];SK[c].__s=want;}
@@ -2935,7 +2940,7 @@ mage:[
  {id:'arma',n:'Армагеддон',b:'Метеоры',t:'u',lv:25,max:3,cd:35,d:r=>`${sv(8,3,r)} метеоров падают на врагов вокруг, каждый ${sv(200,50,r)}% урона.`}],
 necro:[
  {id:'raise',n:'Скелеты',b:'Скелеты',t:'a',lv:1,max:5,cd:9,d:r=>`Призывает ${2+(r>=3?1:0)+(r>=5?1:0)} скелетов на 20 сек., их урон ${sv(80,15,r)}% вашей атаки.`},
- {id:'reap',n:'Жатва душ',b:'Жатва',t:'a',lv:1,max:5,cd:10,d:r=>`Бьёт всех рядом на ${sv(130,20,r)}% и лечит вас на ${sv(50,5,r)}% нанесённого урона.`},
+ {id:'reap',n:'Жатва душ',b:'Жатва',t:'a',lv:1,max:5,cd:10,d:r=>`Бьёт всех рядом на ${sv(160,30,r)}% и лечит вас на ${sv(50,5,r)}% нанесённого урона.`},
  {id:'bond',n:'Тёмная связь',t:'p',lv:5,max:5,d:r=>`Скелеты сильнее и живучее на ${10*r}%, +${r}% вампиризма.`},
  {id:'spear',n:'Костяное копьё',b:'Копьё',t:'a',lv:10,max:5,cd:6,d:r=>`Копьё пробивает всех врагов на линии: ${sv(280,45,r)}% урона.`},
  {id:'fear',n:'Аура страха',t:'p',lv:15,max:5,d:r=>`Вы получаете на ${4*r}% меньше урона.`},
@@ -2948,7 +2953,7 @@ paladin:[
  {id:'bash',n:'Удар щитом',b:'Удар',t:'a',lv:10,max:5,cd:7,d:r=>`Удар перед собой: ${sv(220,35,r)}% урона и оглушение на 1,5 сек.`},
  {id:'aura',n:'Святая аура',t:'p',lv:15,max:5,d:r=>`Враги рядом с вами каждую секунду получают ${sv(15,8,r)}% атаки урона.`},
  {id:'consec',n:'Освящение',b:'Освящ.',t:'a',lv:20,max:5,cd:16,d:r=>`Святая земля на 5 сек.: ${sv(40,10,r)}% урона врагам каждые 0,3 сек. и лечение вам.`},
- {id:'wrath',n:'Гнев небес',b:'Гнев',t:'u',lv:25,max:3,cd:32,d:r=>`Столпы света бьют всех врагов вокруг на ${sv(350,75,r)}% урона и лечат вас на 30%.`}]};
+ {id:'wrath',n:'Гнев небес',b:'Гнев',t:'u',lv:25,max:3,cd:32,d:r=>`Две волны столпов света бьют всех врагов вокруг, каждая на ${sv(450,100,r)}% урона, и лечат вас на 30%.`}]};
 const KNL={c:'#3a3448',d:'#100c18',e:'#b07dff',h:1,w:'sword'};
 const skDef=id=>SK[P.cls].find(s=>s.id===id);
 const rk=id=>{if(pvOn()){const d=pvSkDef(id);return d?pvRank(d)+Math.min(3,(P.skb&&P.skb[id])||0):0;}const b=P.sk[id]||0;return b?b+Math.min(3,(P.skb&&P.skb[id])||0):0;};/* 6.14: + бонус легендарок, не больше +3 */
@@ -2984,7 +2989,7 @@ const EF={
  fwall:r=>{AOE.push({x:P.x,y:P.y,r:2.6,t:4,tick:0,per:.3,dmg:A()*sv(.5,.1,r),vis:'fire',follow:1});},
  arma:r=>{const n=sv(8,3,r),tg=MONS.filter(m=>!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<8);for(let k=0;k<n;k++){const m=tg.length?tg[k%tg.length]:null,a=Math.random()*6.28,d=rr(1,5),x=m?m.x+rr(-.6,.6):P.x+Math.cos(a)*d,y=m?m.y+rr(-.6,.6):P.y+Math.sin(a)*d;TELE.push({f:1,x,y,r:1.7,t:.5+k*.22,T:.5+k*.22,dmg:A()*sv(2,.5,r),vis:'meteor'});}flash=.3;},
  raise:r=>{const b=1+.1*rk('bond');summon(2+(r>=3?1:0)+(r>=5?1:0),sv(.8,.15,r)*b,.35*b,20,ALLYL);},
- reap:r=>{const tot=aoe(P.x,P.y,3.5,sv(1.3,.2,r));P.drain=.6;if(tot){const h=tot*sv(.5,.05,r);heal(h);ftxt(P.x,P.y-.9,'+'+Math.round(h),'#5dff8a');}burst(P.x,P.y,'#7dff5a',24);},
+ reap:r=>{const tot=aoe(P.x,P.y,3.5,sv(1.6,.3,r));NOVA2.push({x:P.x,y:P.y,life:.4,c:'125,255,90',r:3.5});P.drain=.6;if(tot){const h=tot*sv(.5,.05,r);heal(h);ftxt(P.x,P.y-.9,'+'+Math.round(h),'#5dff8a');}burst(P.x,P.y,'#7dff5a',24);},
  spear:r=>{const [x,y]=tgtPos(9),a=Math.atan2(y-P.y,x-P.x);P.fx=Math.cos(a);P.fy=Math.sin(a);shootP(a,sv(2.8,.45,r),.8,1);},
  curse:r=>{aoe(P.x,P.y,4,0,{vul:sv(.3,.06,r),vt:8,sl:8});P.curse=.6;burst(P.x,P.y,'#b07dff',24);},
  army:r=>{const b=1+.1*rk('bond');summon(sv(5,2,r),1.3*b,.5*b,15,KNL);toast('Армия мёртвых!','#b07dff');},
@@ -2993,7 +2998,7 @@ const EF={
  bash:r=>{const t=nearest(2.5,false),a=t?Math.atan2(t.y-P.y,t.x-P.x):Math.atan2(P.fy,P.fx);P.fx=Math.cos(a);P.fy=Math.sin(a);P.bash=.3;
   for(const m of MONS){if(m.dead)continue;const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy);if(d-m.r<2.3&&(dx*Math.cos(a)+dy*Math.sin(a))/(d||1)>.3){m.st=m.boss?.6:1.5;hitM(m,A(),sv(2.2,.35,r));}}burst(P.x+Math.cos(a),P.y+Math.sin(a),'#ffe9a0',16);},
  consec:r=>{AOE.push({x:P.x,y:P.y,r:2.8,t:5,tick:0,per:.3,dmg:A()*sv(.4,.1,r),heal:.012,vis:'holy'});},
- wrath:r=>{for(const m of MONS)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<6.5){hitM(m,A(),sv(3.5,.75,r));PIL.push({x:m.x,y:m.y,life:.6});}heal(S.hp*.3);ftxt(P.x,P.y-.9,'+'+Math.round(S.hp*.3),'#5dff8a');flash=.35;P.holy=.8;}};
+ wrath:r=>{const wv=()=>{for(const m of MONS)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<6.5){hitM(m,A(),sv(4.5,1,r));PIL.push({x:m.x,y:m.y,life:.6});}};wv();setTimeout(()=>{if(mode==='game'){wv();flash=.25;shake(.35);}},550);shake(.4);heal(S.hp*.3);ftxt(P.x,P.y-.9,'+'+Math.round(S.hp*.3),'#5dff8a');flash=.35;P.holy=.8;}};
 /* ---------- новые умения ---------- */
 const NSK={
 warrior:[
@@ -7264,8 +7269,8 @@ function saveNow(){clearTimeout(svT);svT=0;if(mode!=='game'&&!SVD)return;SVD=0;t
 function saveRos(){ROS.ts=Date.now();try{localStorage.setItem(RKEY,JSON.stringify(ROS));}catch(_){}clSoon();}
 function applyHero(d){if(d&&d.lvl){P.look=d.look||null;Object.assign(P,{lvl:d.lvl,xp:d.xp||0,gold:d.gold||0,pots:Math.min(10,d.pots||0),eq:d.eq||{},inv:d.inv||[],kills:d.kills||0,bk:d.bk||0,rec:d.rec||null,gems:d.gm|0,skins:Array.isArray(ROS.skins)?ROS.skins.filter(x=>SKINS.some(k=>k.id===x)):['base'],skin:SKINS.some(k=>k.id===d.skin)?d.skin:'base',buf:Object.assign({atk:0,def:0,xp:0,luck:0},d.buf||{}),bagN:Math.max(30,Math.min(48,d.bagN|0||30)),wl:Math.max(1,Math.min(15,d.wl|0||1)),sellR:Array.isArray(d.sellR)?d.sellR:[0,1],sellKeep:d.sellKeep!==false,wsks:Array.isArray(ROS.wsks)?[...new Set(ROS.wsks.map(x=>x==='emerald'?'nature':x))].filter(x=>WSKINS.some(k=>k.id===x)):['base'],wsk:(d.wsk==='emerald'?'nature':WSKINS.some(k=>k.id===d.wsk)?d.wsk:'base'),vis:d.vis===0?0:1,wing:Math.max(0,Math.min(WMAX,d.wing|0)),wf:Math.max(0,d.wf|0),wHide:!!d.wHide,stash:Array.isArray(d.stash)?d.stash.filter(q=>q&&q.slot):[],abPrev:d.abPrev||null,ultC:Math.min(100,d.ultC|0),hc:d.hc|0,ch:d.ch||null,st:d.st||{},q:d.q||null,qd:d.qd||null,qr:d.qr|0,ach:d.ach||{},title:d.title||null,pl:d.pl|0,px:d.px|0,pp:d.pp||{},mat:d.mat|0,gemI:d.gemI||[],pet:d.pet||null,petx:d.petx||{},pskins:d.pskins||[],psel:d.psel||{},tbest:d.tbest|0,tut:d.tut==null?99:d.tut,lf:d.lf|0,hat:hatOf(d.hat)?d.hat:'none',hideH:!!d.hideH,hats:Array.isArray(ROS.hats)?ROS.hats.filter(x=>hatOf(x)):['none'],mounts:Array.isArray(d.mounts)?d.mounts.filter(x=>mntOf(x)):[],tal:d.tal||{},sq:d.sq||{i:0},chaos:Math.min(CHMAX,Math.max(6,d.chaos|0)),trd:d.trd|0,dbest:d.dbest|0,hbest:d.hbest|0,furn:d.furn||[],tro:d.tro||{},mount:mntOf(d.mount)?d.mount:null,mHide:!!d.mHide,wsn:wsnOf(d.wsn)?d.wsn:null,gift:d.gift!=null?d.gift|0:(ROS.giftMig?0:(ROS.giftMig=1,ROS.gift|0)),pets:Array.isArray(d.pets)?d.pets:[],rday:d.rday&&d.rday.d?d.rday:null,reb:d.reb|0,sub:d.sub||null,maps:Array.isArray(d.maps)?d.maps:[],runes:Array.isArray(d.runes)?d.runes:[],frune:d.frune||null,form:0,souls:0,orbs:0,siph:0,dvs:0,cls:CLS[d.cls]?(d.cls==='warrior'&&d.eq&&d.eq.weapon&&bardW().includes(d.eq.weapon.wt)?'bard':d.cls):'warrior',sex:d.sex==='f'?'f':'m'});NID=Math.max(d.nid||1,1000);if(!P.skins.includes('base'))P.skins.unshift('base');if(!P.wsks.includes('base'))P.wsks.unshift('base');if(d.inAb){P.eq={};P.inv=[];setTimeout(()=>toast('Вы покинули Бездну не через портал — добыча потеряна','#ff8a9a'),1200);}
  if(P.pet&&!P.pets.includes(P.pet))P.pet=null;if(P.mount&&!P.mounts.includes(P.mount))P.mount=null;
- skDefault();const ids=SK[P.cls].map(q=>q.id);if(d.sk&&typeof d.sk==='object'){const k2={};for(const k in d.sk)if(ids.includes(k))k2[k]=Math.max(0,Math.min(skDef(k).max,d.sk[k]|0));if(Object.keys(k2).length)P.sk=Object.assign(P.sk,k2);}
- if(Array.isArray(d.slots))P.slots=[0,1,2,3].map(i=>ids.includes(d.slots[i])&&rk(d.slots[i])&&skDef(d.slots[i]).t!=='p'?d.slots[i]:null);if(spent()>P.lvl-1)skDefault();return true;}return false;}
+ try{subApply();}catch(_){}skDefault();const _sc=subOf(),_all=(SKBASE[P.cls]||SK[P.cls]).concat(_sc?_sc.sk:[]),_df=k=>_all.find(q=>q.id===k),ids=_all.map(q=>q.id);if(d.sk&&typeof d.sk==='object'){const k2={};for(const k in d.sk)if(ids.includes(k))k2[k]=Math.max(0,Math.min(_df(k).max,d.sk[k]|0));if(Object.keys(k2).length)P.sk=Object.assign(P.sk,k2);}
+ if(Array.isArray(d.slots))P.slots=[0,1,2,3].map(i=>ids.includes(d.slots[i])&&(d.sk&&d.sk[d.slots[i]])&&_df(d.slots[i]).t!=='p'?d.slots[i]:null);if(spent()>P.lvl-1)skDefault();return true;}return false;}
 // 6.14: питомцы и ездовые у каждого героя свои. Всё, что было куплено раньше (общее), остаётся основному герою —
 // самому прокачанному (при равенстве — тому, кем играли последним). Остальные начинают без питомцев и ездовых.
 function rosPetMig(){if(ROS.pmv)return;const H=ROS.heroes;let main=Math.max(0,Math.min(ROS.active|0,H.length-1));H.forEach((h,i)=>{if(h&&(h.lvl|0)>(H[main].lvl|0))main=i;});
