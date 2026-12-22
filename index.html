@@ -2534,6 +2534,7 @@ function wxDraw(){const now=performance.now(),dt=Math.min(.05,(now-(WX.last||now
 
 /* ---------- что нового ---------- */
 const CHLOG=[
+ {v:'6.93.4',t:'Мелкие питомцы молчат',i:['Котик, лисёнок, черепашка, совёнок, мышка и дракончик больше не издают звуков. Слышны только шаги героя и ездовых']},
  {v:'6.93.3',t:'Без трещотки',i:['Убрана трещотка на бегу: это питомец слишком часто перебирал лапками, догоняя героя. Верхом питомца теперь не слышно, а пешком он ступает спокойно']},
  {v:'6.93.2',t:'Громкость под себя',i:['Шаги, удары оружием и превращения стали примерно вдвое тише','Громкость теперь в самом верху настроек: музыка, звуки и отдельно шаги, с кнопками «тише» и «громче»']},
  {v:'6.93.1',t:'Панель умений и новые шаги барса',i:['Снежный барс ступает по-новому: мягко и почти бесшумно','После перерождения на кнопках больше не остаются старые умения: картинка всегда совпадает с тем, что применяет герой']},
@@ -11925,7 +11926,7 @@ function sxFin(b,lv){const W=Math.floor(.04*SXR);let e=0,mx=0,pr=0,l1=0,l2=0;con
 /* ---- чем ступают: w вес, h твёрдость, s сколько задевает, cl когти, mt звон лат, hf копыто ---- */
 const SXF={plate:{w:.8,h:.6,s:1,mt:.16},boot:{w:.6,h:.5,s:.9},soft:{w:.42,h:.22,s:.75},bone:{w:.4,h:.6,s:.7,bn:1},
  leo:{w:.75,h:.05,s:.95,cl:.22},bear:{w:1.35,h:.14,s:1.25,cl:.3,mt:.12},hoof:{w:.6,h:1,s:.8,hf:1},grif:{w:.75,h:.15,s:.9,cl:.5},spider:{w:.1,h:.35,s:.45,ch:1},
- cat:{w:.16,h:.02,s:.4,cl:.06},fox:{w:.18,h:.04,s:.45,cl:.12},turtle:{w:.3,h:.12,s:.5},beast:{w:1.15,h:.1,s:1.15,cl:.42},giant:{w:1.7,h:.35,s:1.25,big:1},magma:{w:1.6,h:.3,s:1.1,big:1,hot:1},rime:{w:1.7,h:.35,s:1.1,big:1,cold:1}};
+ beast:{w:1.15,h:.1,s:1.15,cl:.42},giant:{w:1.7,h:.35,s:1.25,big:1},magma:{w:1.6,h:.3,s:1.1,big:1,hot:1},rime:{w:1.7,h:.35,s:1.1,big:1,cold:1}};
 function sxStep(sf,ft,ec){const p=SXF[ft],b=new Float32Array(Math.floor((ec?.46:p.big?.34:.24)*SXR)),{w,h,s}=p,hard=sf==='stone'||sf==='wood'||sf==='ice',J=sxJ;
  const thud=(k,f)=>{sxT(b,0,J(.085)*(p.big?1.8:1),k*w*(p.big?.8:.42),J(f||125)*(p.big?.62:1),42,{c:2.4});sxN(b,0,.05,k*w*.9,J(420),140,'l');sxN(b,0,J(.045),k*Math.min(1,w)*1.25,J(p.big?520:820),p.big?260:420,'b',{q:.8,a:.003});};
  if(sf==='grass'){sxN(b,0,J(.13),.5*s,J(3300,.2),1700,'b',{a:.014,q:.6,c:1.8});sxG(b,0,.12,Math.round(16*s),.2*s,2600,7000,.0018);thud(.55);}
@@ -12046,19 +12047,15 @@ function sxFoot(ft,x,y,vol){sxPlay('s|'+sxSurf(x,y)+'|'+ft+'|'+sxEc(),vol,sxJ(1,
 /* касания в доле круга походки — те же сдвиги, что у ног на модели */
 const SXG={leo:[[.75,.25,.5,0],[.42,.63,.21,0]],spider:[0,-.06,-.12,-.18,-.5,-.56,-.62,-.68],mt:[.42,.52,.1,0],two:[0,.5]};
 const SXMN={snowleo:['leo',.75],spider:['spider',.42],stag:['hoof',.8],grif:['grif',.72],bear:['bear',.95]},SXHR={warrior:'plate',paladin:'plate',archer:'soft',mage:'boot',necro:'bone',bard:'boot'},SXFR={beast:['beast',.9],warrior:['giant',1],flame:['magma',1],frost:['rime',1]};
-const SXS={src:'',ph:0,ft:0,px:null,py:0,pd:0,pt:0};
+const SXS={src:'',ph:0,ft:0};
 function sxRun(src,ph,L,f){if(SXS.src!==src){SXS.src=src;SXS.ph=ph;return;}const a=SXS.ph;SXS.ph=ph;if(ph===a||Math.abs(ph-a)>.9)return;for(const o of L)if(Math.floor(ph-o)!==Math.floor(a-o))f(L.indexOf(o));}
 function sxMove(dt){try{if(!sxOn())return;sxWarm(dt);if(P.dead||SIT||FISH){SXS.src='';return;}const mv=P.mv||0,go=mv>.3,vk=wlkOn()?.62:1,wp=(P.wph||0)/Math.PI;
  if(P.form>0){const k=frmKey(),q=SXFR[k],I=R3&&R3.rfm&&R3.rfm.userData.I;if(q)sxRun('f'+k,I&&I.a.ph!=null&&r3dActive()?I.a.ph:wp,SXG.two,()=>go&&sxFoot(q[0],P.x,P.y,q[1]*mv));
   else if(go){SXS.src='';SXS.ft-=dt;if(SXS.ft<=0){SXS.ft=k==='mage'?.46:.6;sxPlay('w|'+(k==='mage'?1:.6),(k==='mage'?.8:.4)*mv,sxJ(1,.1));}}}
  else if(mntOn()){const id=P.mount,q=SXMN[id]||['hoof',.7],u=r3dActive()&&R3.mn&&R3.mn.userData,g=u&&u.gp!=null?u.gp:wp,L=id==='spider'?SXG.spider:id==='snowleo'?SXG.leo[0].map((w,i)=>w+(SXG.leo[1][i]-w)*(u&&u.r||0)):SXG.mt;
   const pw=id==='snowleo'&&SXPW[SXLEO],rn=u&&u.r||0;sxRun('m'+id,g,L,i=>{const v=pw?pw.v*(.5+(pw.ac[i]-.5)*rn):q[1];if(go&&v>.02)sxFoot(q[0],P.x,P.y,v*mv*sxJ(1,.12));});if(id==='grif'&&go){SXS.ft-=dt;if(SXS.ft<=0){SXS.ft=.62;sxPlay('w|1',.45*mv,sxJ(.95,.06));}}}
- else sxRun('h',wp,SXG.two,()=>go&&sxFoot(SXHR[P.cls]||'boot',P.x,P.y,.62*mv*vk));
- sxPet(dt);}catch(e){if(!SXQ.er){SXQ.er=1;console.warn('snd',e);}}}
-/* питомцы: лапки по пройденному пути, летуны — взмахами */
-const SXP={cat:['cat',.2,.34],fox:['fox',.22,.36],turtle:['turtle',.16,.34],owl:[.25,.3,.3],bat:[.05,.15,.22],drake:[.35,.3,.3]};
-function sxPet(dt){const q=P.pet&&SXP[P.pet];if(!q){SXS.px=null;return;}const d=SXS.px==null?0:Math.hypot(PET.x-SXS.px,PET.y-SXS.py);SXS.px=PET.x;SXS.py=PET.y;SXS.pt-=dt;/* 6.93.3: рядом с ездовым питомца не слышно, а пешком лапки не чаще 4 раз в секунду — раньше на скорости трещали */if(d>1.5||d<dt*.4||mntOn())return;
- if(typeof q[0]==='string'){SXS.pd+=d;if(SXS.pd>=q[1]&&SXS.pt<=0){SXS.pd=0;SXS.pt=sxJ(.27,.15);sxFoot(q[0],PET.x,PET.y,q[2]);}}else{if(SXS.pt<=0){SXS.pt=Math.max(.3,q[1]);sxPlay('w|'+q[0],q[2],sxJ(1.15,.08));}}}
+ else sxRun('h',wp,SXG.two,()=>go&&sxFoot(SXHR[P.cls]||'boot',P.x,P.y,.62*mv*vk));}catch(e){if(!SXQ.er){SXQ.er=1;console.warn('snd',e);}}}
+/* 6.93.4: мелкие питомцы беззвучны — так просил владелец; слышны только герой и ездовые */
 /* заготовки собираются заранее, по одной, чтобы первый удар не дёргал картинку */
 function sxWarm(dt){SXQ.t-=dt;if(SXQ.t>0)return;SXQ.t=.15;const w=wtOf().id,L=[];if(SXA[w])L.push('a|'+w);const sf=sxSurf(P.x,P.y),ft=mntOn()?(SXMN[P.mount]||['hoof'])[0]:SXHR[P.cls]||'boot';L.push('s|'+sf+'|'+ft+'|'+sxEc());if(rk('form')){const k=frmKey();L.push('f|'+k,'e|'+k);}
  for(const k of L)for(let v=0;v<sxCnt(k);v++)if(!SXB.has(k+'#'+v)){sxBuf(k,v);return;}if(SXB.size>260)for(const k of [...SXB.keys()].slice(0,80))SXB.delete(k);}
@@ -13064,7 +13061,7 @@ requestAnimationFrame(frame);
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 /* 6.41.5: игра сама замечает новую версию (сравнивает с sw.js) и предлагает обновиться одной кнопкой */
-const SWV='dc-v220';
+const SWV='dc-v221';
 function updChk(){if(/np=1/.test(location.search)||navigator.onLine===false)return;fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const C='([^']+)'/.exec(t||'');if(m&&m[1]!==SWV)updShow();}).catch(()=>{});}
 function updShow(){if(document.getElementById('updb'))return;const b=document.createElement('button');b.id='updb';b.className='btn';b.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 108px);transform:translateX(-50%);z-index:60;padding:10px 16px;border-radius:14px;font:800 14px system-ui;background:#1f6b33;color:#fff;border:2px solid #7dff9a;box-shadow:0 4px 18px #0009;white-space:nowrap';b.textContent='⬆ Вышло обновление — нажмите';
  b.onclick=async()=>{b.textContent='Обновляем…';try{saveNow();}catch(_){}try{await fetch('./',{cache:'reload'});await fetch('./index.html',{cache:'reload'});}catch(_){}try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();}catch(_){}location.reload();};document.body.appendChild(b);}
