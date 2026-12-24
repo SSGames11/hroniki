@@ -1,0 +1,43 @@
+# Собирает приложение для Google Play. Запуск: вкладка Actions → «Android» → Run workflow.
+# Обычные обновления игры сборки не требуют: приложение открывает сайт.
+name: Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      BUILD_NO: ${{ github.run_number }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: hroniki
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Ключ подписи
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/upload.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Ключа подписи нет: файл для Google Play будет без подписи"
+          fi
+      - name: Сборка
+        working-directory: android
+        run: gradle --no-daemon lintRelease bundleRelease assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hroniki-android
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/reports/lint-results-release.html

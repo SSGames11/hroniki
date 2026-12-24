@@ -1,0 +1,76 @@
+{
+  "rules": {
+    "saves": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$k": {
+          ".validate": "newData.child('d').isString() && newData.child('d').val().length < 2000000"
+        }
+      }
+    },
+    "prof": {
+      ".read": "auth != null",
+      ".indexOn": ["t"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 24"
+      }
+    },
+    "pres": {
+      "$zone": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "!newData.exists() || newData.child('t').isNumber()"
+        }
+      }
+    },
+    "chat": {
+      "$room": {
+        ".read": "auth != null",
+        ".indexOn": ["t"],
+        "$mid": {
+          ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (!newData.exists() && data.child('u').val() === auth.uid))",
+          ".validate": "newData.child('m').isString() && newData.child('m').val().length <= 200 && newData.child('n').isString() && newData.child('n').val().length <= 24 && newData.child('t').isNumber() && newData.child('t').val() <= now + 10000"
+        }
+      }
+    },
+    "reports": {
+      "$rid": {
+        ".write": "auth != null && !data.exists() && newData.child('by').val() === auth.uid",
+        ".validate": "newData.hasChildren(['by','u','r','t']) && newData.child('u').isString() && newData.child('u').val().length <= 128 && newData.child('r').isNumber() && newData.child('t').isNumber() && newData.child('t').val() <= now + 10000 && (!newData.child('n').exists() || (newData.child('n').isString() && newData.child('n').val().length <= 24)) && (!newData.child('m').exists() || (newData.child('m').isString() && newData.child('m').val().length <= 200))"
+      }
+    },
+    "party": {
+      "$pid": {
+        ".read": "auth != null",
+        "m": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        },
+        "l": {
+          ".write": "auth != null && (!data.exists() || data.val() === auth.uid || !root.child('party').child($pid).child('m').child(data.val()).exists())"
+        },
+        "z": {
+          ".write": "auth != null && root.child('party').child($pid).child('l').val() === auth.uid"
+        }
+      }
+    },
+    "inv": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && (auth.uid === $from || auth.uid === $to)"
+        }
+      }
+    },
+    "room": {
+      "$zk": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}
